@@ -23,7 +23,7 @@
 Run this to test if server starts without errors:
 ```powershell
 cd C:\Users\HP\mcp\perplexity-chat
-$env:PPLX_API_KEY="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"
+$env:PPLX_API_KEY="<your-perplexity-key>"
 node index.mjs
 ```
 (It will hang waiting for stdio - this is normal. Press Ctrl+C to exit)
@@ -38,7 +38,7 @@ Instead of putting API key in mcp.json, set it in Windows:
 
 **PowerShell (User-level, persistent):**
 ```powershell
-[System.Environment]::SetEnvironmentVariable("PPLX_API_KEY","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","User")
+[System.Environment]::SetEnvironmentVariable("PPLX_API_KEY","<your-perplexity-key>","User")
 ```
 
 Then update mcp.json to remove the env key:
