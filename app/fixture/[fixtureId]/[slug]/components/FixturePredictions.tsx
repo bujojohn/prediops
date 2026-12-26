@@ -314,8 +314,8 @@ function toPercent(value?: number | null): number | null {
     return null;
   }
 
-  const normalized = value > 1 ? value : value * 100;
-  const clamped = Math.max(0, Math.min(100, normalized));
+  // SportMonks sends percentages, so 0.8 means 0.8%, not 80%.
+  const clamped = Math.max(0, Math.min(100, value));
   return Math.round(clamped * 10) / 10;
 }
 

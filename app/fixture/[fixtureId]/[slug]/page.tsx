@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, unstable_rethrow } from 'next/navigation';
 import { sportmonks } from '@/lib/sportmonks';
 import type { Fixture } from '@/schemas/fixture.schema';
 import { FixtureDetailClient } from './FixtureDetailClient';
@@ -112,6 +112,7 @@ export default async function FixturePage({ params }: FixturePageProps) {
       />
     );
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error loading fixture page:', error);
     notFound();
   }

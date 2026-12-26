@@ -201,7 +201,7 @@ export function ValueBetsClient({
       {/* Date Navigation with Search Icon */}
       <Card className="border-0 shadow-lg dark:bg-slate-800 dark:border-slate-700">
         <CardContent className="pt-6">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <Button
               variant="outline"
               size="sm"
@@ -213,7 +213,7 @@ export function ValueBetsClient({
               Previous
             </Button>
             
-            <div className="flex items-center gap-3 flex-1 justify-center">
+            <div className="order-first mb-6 flex w-full items-center justify-center gap-3 sm:order-none sm:mb-0 sm:w-auto sm:flex-1">
               <Calendar className="h-5 w-5 text-gray-500 dark:text-slate-400" />
               <div className="relative">
                 <input

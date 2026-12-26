@@ -1,4 +1,4 @@
-import { redirect, notFound } from "next/navigation";
+import { redirect, notFound, unstable_rethrow } from "next/navigation";
 import { sportmonks } from "@/lib/sportmonks";
 import { generateLeagueSlug } from "@/lib/utils/slug-utils";
 
@@ -35,6 +35,7 @@ export default async function LeagueLegacyRedirect({
     const slug = generateLeagueSlug(league);
     redirect(`/predictions/league/${leagueId}/${slug}`);
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error in league legacy redirect:", error);
     notFound();
   }

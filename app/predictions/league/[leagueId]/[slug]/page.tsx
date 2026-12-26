@@ -1,4 +1,4 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound, redirect, unstable_rethrow } from "next/navigation";
 import Link from "next/link";
 import { Calendar, Activity } from "lucide-react";
 import { format } from "date-fns";
@@ -431,6 +431,7 @@ export default async function LeaguePredictionsPage({
       </div>
     );
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error in league predictions page:", error);
     notFound();
   }

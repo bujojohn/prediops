@@ -1,4 +1,11 @@
-import axios from "axios";
+import axios, { isAxiosError } from "axios";
+import { getDemoResponse } from "@/lib/demo/demo-data";
+import {
+  getSportmonksToken,
+  isDemoMode,
+  sportmonksBaseUrl,
+  switchToDemoMode,
+} from "@/lib/demo/demo-mode";
 import { validateApiConfig } from "@/lib/validation/api-config";
 import type { Fixture } from "@/schemas/fixture.schema";
 import type { Prediction } from "@/schemas/predictions.schema";
@@ -7,11 +14,10 @@ import type { Country } from "@/schemas/country.schema";
 import type { League } from "@/schemas/league.schema";
 import type { Team } from "@/schemas/team.schema";
 
-const api = axios.create({
-  baseURL:
-    process.env.SPORTMONKS_BASE_URL || "https://api.sportmonks.com/v3/football",
+const client = axios.create({
+  baseURL: sportmonksBaseUrl,
   headers: {
-    Authorization: (process.env.SPORTMONKS_API_TOKEN || "").trim(),
+    Authorization: getSportmonksToken(),
   },
   // Ensure Sportmonks query syntax remains readable: keep ; , : unencoded in values
   paramsSerializer: {
@@ -56,21 +62,21 @@ const api = axios.create({
 });
 
 // Add response interceptor to log detailed SportMonks API errors
-api.interceptors.response.use(
+client.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.data) {
       const errorData = error.response.data;
       
       // Build the complete URL that was sent to SportMonks
-      const baseURL = error.config?.baseURL || api.defaults.baseURL;
+      const baseURL = error.config?.baseURL || client.defaults.baseURL;
       const url = error.config?.url;
       const params = error.config?.params;
       
       // Use our custom serializer to show the actual URL that was sent
       let completeURL = `${baseURL}${url}`;
       if (params) {
-        const serializer = api.defaults.paramsSerializer;
+        const serializer = client.defaults.paramsSerializer;
         let serializedParams: string | undefined;
         
         if (serializer && typeof serializer === 'object' && 'serialize' in serializer && serializer.serialize) {
@@ -100,6 +106,24 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+// All requests go through here, so demo mode covers every page and API route
+const api = {
+  async get(url: string, config: { params?: Record<string, unknown> } = {}) {
+    if (await isDemoMode()) {
+      return { data: getDemoResponse(url, config.params) as any }; // eslint-disable-line @typescript-eslint/no-explicit-any
+    }
+    try {
+      return await client.get(url, config);
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 401) {
+        switchToDemoMode();
+        return { data: getDemoResponse(url, config.params) as any }; // eslint-disable-line @typescript-eslint/no-explicit-any
+      }
+      throw error;
+    }
+  },
+};
 
 // Types for API configuration
 export interface ApiConfig {

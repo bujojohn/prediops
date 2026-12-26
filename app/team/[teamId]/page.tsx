@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import { sportmonks } from '@/lib/sportmonks';
 import { generateTeamSlug } from '@/lib/utils/team-utils';
 
@@ -26,7 +26,8 @@ export default async function TeamDetailPage({ params }: TeamDetailPageProps) {
     
     // Redirect to the slug version
     redirect(`/team/${teamId}/${slug}`);
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     redirect('/teams'); // Redirect to teams list on error
   }
 }

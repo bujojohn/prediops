@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useDemoLeagues } from '@/app/contexts/DemoModeContext';
 import { ChevronDown, ChevronRight, Trophy, ExternalLink } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { usePathname } from 'next/navigation';
@@ -19,7 +20,8 @@ export function TopLeaguesSection({
 }: TopLeaguesSectionProps) {
   const pathname = usePathname();
 
-  const topLeagues: TopLeague[] = [
+  const demoLeagues = useDemoLeagues();
+  const topLeagues: TopLeague[] = demoLeagues ?? [
     { id: 8, name: 'Premier League', country: 'England', short_code: 'EPL', countryId: 462 },
     { id: 564, name: 'La Liga', country: 'Spain', short_code: 'LL', countryId: 32 },
     { id: 384, name: 'Serie A', country: 'Italy', short_code: 'SA', countryId: 251 },

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 
 export const metadata: Metadata = {
+  robots: { index: true, follow: true },
   title: 'Prediops - AI-Powered Sports Predictions & Value Betting',
   description: 'Professional sports predictions and value betting opportunities across 111+ leagues worldwide. Get AI-powered insights, live scores, and profitable betting opportunities.',
   keywords: 'sports predictions, value betting, AI predictions, live scores, football predictions, betting analysis',

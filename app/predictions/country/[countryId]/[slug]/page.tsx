@@ -1,4 +1,4 @@
-import { notFound, redirect } from 'next/navigation';
+import { notFound, redirect, unstable_rethrow } from 'next/navigation';
 import { sportmonks } from '@/lib/sportmonks';
 import { getCountryById } from '@/lib/data/countries';
 import { League } from '@/schemas/league.schema';
@@ -205,6 +205,7 @@ export default async function CountryPredictionsPage({
       />
     );
   } catch (error) {
+    unstable_rethrow(error);
     console.error(`Error in country predictions page:`, error);
     notFound();
   }

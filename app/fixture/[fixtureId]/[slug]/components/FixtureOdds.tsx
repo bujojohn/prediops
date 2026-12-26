@@ -246,6 +246,11 @@ function toProbability(value: number | string | null | undefined): number | unde
     return undefined;
   }
 
+  // SportMonks sends "16.39%"; a plain number is a fraction or a price.
+  if (typeof value === 'string' && value.trim().endsWith('%')) {
+    return Math.round(numeric * 10) / 10;
+  }
+
   const probability = numeric <= 1 ? numeric * 100 : (1 / numeric) * 100;
   return Math.round(probability * 10) / 10;
 }
