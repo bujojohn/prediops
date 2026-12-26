@@ -255,9 +255,9 @@ export function UnifiedDateFilterRow({
   const visibleDates = dateRange.slice(visibleRange.start, visibleRange.end + 1);
 
   return (
-    <div className={cn('flex items-center gap-4 p-4 bg-white dark:bg-gray-800 border rounded-lg', className)}>
+    <div className={cn('flex flex-wrap items-center gap-4 p-4 bg-white dark:bg-gray-800 border rounded-lg', className)}>
       {/* Column 1: Horizontal Date Picker */}
-      <div className="flex items-center gap-2 flex-1">
+      <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-1">
         <Button
           variant="ghost"
           size="sm"
@@ -268,7 +268,7 @@ export function UnifiedDateFilterRow({
           <ChevronLeft className="h-4 w-4" />
         </Button>
         
-        <div className="flex gap-1 overflow-hidden">
+        <div className="flex min-w-0 gap-1 overflow-x-auto no-scrollbar">
           {visibleDates.map(({ date, dateString, semanticLabel, isToday }) => {
             const isSelected = selectedDate === dateString;
             return (

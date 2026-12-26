@@ -142,6 +142,10 @@ SPORTMONKS_BASE_URL=https://api.sportmonks.com/v3/football
 NODE_ENV=development
 ```
 
+### Demo mode
+
+The app shows demo data when `SPORTMONKS_API_TOKEN` is empty or SportMonks refuses it. Teams, matches, odds and predictions are then made up (see `lib/demo/`), every page says so, and pages with match data ask search engines not to list them. The key is checked again every 10 minutes. After you change it in the environment, restart the app. A rate limit or an outage never switches demo mode on.
+
 ### API Integration
 The application uses a centralized API client (`lib/sportmonks.ts`) that provides:
 - Type-safe API calls

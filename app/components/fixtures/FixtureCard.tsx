@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsMobile } from '@/app/hooks/useMediaQuery';
 import { useEffect, useMemo, useState, useRef, useContext, memo, useCallback } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import type { Fixture } from "@/schemas/fixture.schema";
@@ -216,12 +217,15 @@ function getMinutesPlayed(fixture: Fixture): number | null {
 
 export const FixtureCard = memo(function FixtureCard({
   fixture: propFixture,
-  compact = false,
+  compact: compactProp = false,
 }: {
   fixture: Fixture;
   compact?: boolean;
 }) {
   const pathname = usePathname();
+  // The wide layout doesn't fit on a phone
+  const isMobile = useIsMobile();
+  const compact = compactProp || isMobile;
   
   // Use context if available, otherwise fallback to prop
   const context = useContext(FixturesContext);
@@ -322,11 +326,15 @@ export const FixtureCard = memo(function FixtureCard({
 
         <div className="max-h-[60vh] overflow-auto">
           {filteredMarkets.map((market) => {
+            // Highest price first within each selection, and that one is the best
             const sorted = [...(grouped[market] || [])].sort(
               (a: Odd, b: Odd) => {
                 const aValue = parseFloat(String(a.value || 0));
                 const bValue = parseFloat(String(b.value || 0));
-                return aValue - bValue;
+                return (
+                  (a.label || "").localeCompare(b.label || "") ||
+                  bValue - aValue
+                );
               }
             );
             return (
@@ -334,7 +342,8 @@ export const FixtureCard = memo(function FixtureCard({
                 <div className="divide-y divide-gray-100 dark:divide-gray-700">
                   {sorted.map((odd: Odd, idx: number) => {
                     const value = parseFloat(String(odd.value || 0));
-                    const isBest = idx === 0;
+                    const isBest =
+                      idx === 0 || sorted[idx - 1].label !== odd.label;
                     return (
                       <div
                         key={`${odd.bookmaker?.name}-${odd.label}-${idx}`}
@@ -1107,12 +1116,25 @@ export const FixtureCard = memo(function FixtureCard({
       <Card className="w-full">
         <CardContent className="py-2">
           {/* Header: state/time on left, date on right (mobile spec simplified) */}
-          <div className="flex items-center justify-between text-[12px] text-gray-600">
+          <div className="flex items-center justify-between text-[12px] text-gray-600 dark:text-gray-400">
             <div className="flex items-center gap-1.5">
               <Clock className="h-3 w-3" />
               <span className="tabular-nums">
                 {formatTimeLocal(fixture.starting_at || "")}
               </span>
+              {getMatchPhase(fixture) !== "scheduled" && (
+                <span
+                  className={cn(
+                    "ml-1 font-medium",
+                    isLive && "text-red-600 dark:text-red-400"
+                  )}
+                >
+                  {getMatchStatusDisplay(
+                    fixture,
+                    liveScore ? { currentMinute: liveScore.currentMinute } : null
+                  )}
+                </span>
+              )}
             </div>
             {fixture.starting_at && (
               <span className="hidden sm:inline">
@@ -1121,79 +1143,60 @@ export const FixtureCard = memo(function FixtureCard({
             )}
           </div>
 
-          {/* Teams (mobile stacked, desktop row) */}
-          <div
-            className="mt-2 grid grid-cols-3 items-center gap-2"
-            style={{ minHeight: compact ? 0 : undefined }}
-          >
-            <div className="flex items-center gap-2 min-w-0">
-              {settings.showTeamImages && (
-                <TeamLogo
-                  src={home?.image_path ?? undefined}
-                  alt={home?.name || "Home"}
-                  className="rounded h-5 w-5"
-                />
-              )}
-              {home ? (
-                <FixtureTeamLink team={home} fixtureId={fixture.id?.toString()}>
-                  <span className="font-medium truncate text-[12px] sm:text-[13px] text-gray-800">
-                    {home.name || "Home"}
-                  </span>
-                </FixtureTeamLink>
-              ) : (
-                <span className="font-medium truncate text-[12px] sm:text-[13px] text-gray-800">
-                  Home
-                </span>
-              )}
-            </div>
-            <div className="flex items-center justify-center gap-2">
-              {scoreHome !== null && scoreHome !== undefined && scoreAway !== null && scoreAway !== undefined ? (
-                <>
-                  <div className="text-lg font-bold text-blue-600 tabular-nums">
-                    {scoreHome}
+          {/* Teams, one per line, so long names fit */}
+          <div className="mt-2 flex items-center gap-3">
+            <div className="min-w-0 flex-1 space-y-1.5">
+              {[
+                { team: home, fallback: "Home", score: scoreHome },
+                { team: away, fallback: "Away", score: scoreAway },
+              ].map(({ team, fallback, score }) => (
+                <div key={fallback} className="flex items-center gap-2">
+                  {settings.showTeamImages && (
+                    <TeamLogo
+                      src={team?.image_path ?? undefined}
+                      alt={team?.name || fallback}
+                      className="rounded h-5 w-5 shrink-0"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1 truncate text-sm font-medium text-gray-800 dark:text-gray-200">
+                    {team ? (
+                      <FixtureTeamLink
+                        team={team}
+                        fixtureId={fixture.id?.toString()}
+                      >
+                        {team.name || fallback}
+                      </FixtureTeamLink>
+                    ) : (
+                      fallback
+                    )}
                   </div>
-                  <div className="text-xs text-gray-400">-</div>
-                  <div className="text-lg font-bold text-blue-600 tabular-nums">
-                    {scoreAway}
+                  <div className="text-base font-bold text-blue-600 dark:text-blue-400 tabular-nums">
+                    {score ?? "-"}
                   </div>
-                </>
-              ) : (
-                <div className="text-sm font-medium text-gray-700 tabular-nums">
-                  {formatTimeLocal(fixture.starting_at || "")}
                 </div>
-              )}
-              <ValueBetIcon 
-                state={valueBetState} 
-                size="sm" 
+              ))}
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <ValueBetIcon
+                state={valueBetState}
+                size="sm"
                 showGlow={valueBetState === "value"}
                 valueBetData={valueBetInfo}
               />
-            </div>
-            <div className="flex items-center gap-2 min-w-0 justify-end">
-              {away ? (
-                <FixtureTeamLink team={away} fixtureId={fixture.id?.toString()}>
-                  <span className="font-medium truncate text-[12px] sm:text-[13px] text-right text-gray-800">
-                    {away.name || "Away"}
-                  </span>
-                </FixtureTeamLink>
-              ) : (
-                <span className="font-medium truncate text-[12px] sm:text-[13px] text-right text-gray-800">
-                  Away
-                </span>
-              )}
-              {settings.showTeamImages && (
-                <TeamLogo
-                  src={away?.image_path ?? undefined}
-                  alt={away?.name || "Away"}
-                  className="rounded h-5 w-5"
-                />
-              )}
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 px-3 text-xs"
+                onClick={() => setShowOdds(true)}
+              >
+                <Info className="h-3 w-3 mr-1" /> Odds
+              </Button>
             </div>
           </div>
 
           {/* League */}
           {fixture.league?.name && (
-            <div className="mt-2 flex items-center gap-2 text-[12px] text-gray-600">
+            <div className="mt-2 flex items-center gap-2 text-[12px] text-gray-600 dark:text-gray-400">
               <Trophy className="h-3 w-3" />
               <span className="truncate">
                 {fixture.league?.country?.name
@@ -1207,7 +1210,7 @@ export const FixtureCard = memo(function FixtureCard({
           {marketsMap && selectedMarketKey && (
             <div className="mt-3 space-y-2">
               <div className="flex items-center justify-between">
-                <div className="text-sm font-medium text-gray-700">
+                <div className="text-sm font-medium text-gray-700 dark:text-gray-300">
                   {marketsMap?.[selectedMarketKey!]?.label ||
                     "No predictions available"}
                 </div>
@@ -1215,11 +1218,6 @@ export const FixtureCard = memo(function FixtureCard({
                   const marketCount = marketsMap
                     ? Object.keys(marketsMap).length
                     : 0;
-                  console.log("Mobile dropdown condition check:", {
-                    marketsMap: !!marketsMap,
-                    marketCount,
-                    shouldShow: marketCount > 1,
-                  });
                   return marketsMap && marketCount > 1;
                 })() && (
                   <div className="relative">
@@ -1238,14 +1236,14 @@ export const FixtureCard = memo(function FixtureCard({
                       />
                     </Button>
                     {marketOpen && (
-                      <div className="absolute right-0 mt-1 w-60 max-h-60 rounded-md border bg-white shadow-md z-10 overflow-y-auto">
-                        <div className="p-2 border-b border-gray-100">
+                      <div className="absolute right-0 mt-1 w-60 max-h-60 rounded-md border bg-white dark:bg-gray-900 dark:border-gray-700 shadow-md z-10 overflow-y-auto">
+                        <div className="p-2 border-b border-gray-100 dark:border-gray-700">
                           <input
                             type="text"
                             value={marketFilter}
                             onChange={(e) => setMarketFilter(e.target.value)}
                             placeholder="Search markets..."
-                            className="w-full px-2 py-1 text-xs rounded bg-gray-50 text-gray-900 border border-gray-200 focus:outline-none"
+                            className="w-full px-2 py-1 text-xs rounded bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 focus:outline-none"
                           />
                         </div>
                         {Object.values(marketsMap)
@@ -1259,8 +1257,8 @@ export const FixtureCard = memo(function FixtureCard({
                               type="button"
                               key={m.key}
                               className={cn(
-                                "w-full text-left px-3 py-2 text-sm hover:bg-gray-50",
-                                selectedMarketKey === m.key && "bg-gray-50"
+                                "w-full text-left px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800",
+                                selectedMarketKey === m.key && "bg-gray-50 dark:bg-gray-800"
                               )}
                               onClick={() => {
                                 setSelectedMarketKey(m.key);
@@ -1286,12 +1284,12 @@ export const FixtureCard = memo(function FixtureCard({
                   return market?.options?.map((opt) => (
                     <div
                       key={opt.code}
-                      className="bg-gray-50 rounded-md p-2 text-center border"
+                      className="bg-gray-50 dark:bg-gray-800 dark:border-gray-700 rounded-md p-2 text-center border"
                     >
-                      <div className="text-xs text-gray-600 mb-1">
+                      <div className="text-xs text-gray-600 dark:text-gray-400 mb-1">
                         {opt.code}
                       </div>
-                      <div className="text-sm font-semibold text-blue-600">
+                      <div className="text-sm font-semibold text-blue-600 dark:text-blue-400">
                         {opt.value != null
                           ? `${Number(opt.value).toFixed(1)}%`
                           : "-"}
@@ -1303,7 +1301,8 @@ export const FixtureCard = memo(function FixtureCard({
             </div>
           )}
 
-          {/* Expand details (placeholder for H2H etc.) */}
+          {/* Expand details, when there are any */}
+          {(fixture.venue?.name || fixture.referee) && (
           <div className="mt-3">
             <Button
               variant="ghost"
@@ -1322,7 +1321,7 @@ export const FixtureCard = memo(function FixtureCard({
               )}
             </Button>
             {expanded && (
-              <div className="mt-2 border-t pt-3 text-xs text-gray-600 space-y-2">
+              <div className="mt-2 border-t pt-3 text-xs text-gray-600 dark:text-gray-400 space-y-2">
                 {fixture.venue?.name && (
                   <div className="flex justify-between">
                     <span>Venue</span>
@@ -1338,6 +1337,7 @@ export const FixtureCard = memo(function FixtureCard({
               </div>
             )}
           </div>
+          )}
         </CardContent>
         {/* H2H modal (disabled until endpoint access) */}
         {/* <H2HModal

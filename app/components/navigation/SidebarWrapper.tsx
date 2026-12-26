@@ -7,10 +7,12 @@ import { SidebarOptimized } from './SidebarOptimized';
 import { useIsMobile } from '@/app/hooks/useMediaQuery';
 
 interface SidebarWrapperProps {
+  /** Shown under the navigation bar on every page */
+  banner?: React.ReactNode;
   children: React.ReactNode;
 }
 
-export function SidebarWrapper({ children }: SidebarWrapperProps) {
+export function SidebarWrapper({ banner, children }: SidebarWrapperProps) {
   const pathname = usePathname();
   const isHomePage = pathname === '/';
   const isMobile = useIsMobile();
@@ -38,8 +40,9 @@ export function SidebarWrapper({ children }: SidebarWrapperProps) {
         </div>
       )}
       
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col">
         <Navbar />
+        {banner}
         <main className="flex-1 overflow-auto">
           {children}
         </main>

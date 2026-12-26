@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export const metadata: Metadata = {
+  robots: { index: true, follow: true },
   title: 'Terms of Service - Prediops',
   description: 'The rules and conditions governing the use of Prediops services.',
 };

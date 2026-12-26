@@ -1,4 +1,4 @@
-import { notFound, redirect } from 'next/navigation';
+import { notFound, redirect, unstable_rethrow } from 'next/navigation';
 import { sportmonks } from '@/lib/sportmonks';
 import { TeamDetailedSchema } from '@/schemas/team-detailed.schema';
 import { FixtureSchema } from '@/schemas/fixture.schema';
@@ -84,6 +84,7 @@ export default async function TeamDetailPage({ params }: TeamDetailPageProps) {
       </div>
     );
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error fetching team details:", error);
     notFound();
   }

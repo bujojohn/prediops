@@ -35,7 +35,7 @@ export const ROUTES = {
   
   // League routes
   LEAGUE_BASE: '/league',
-  LEAGUE_DETAIL: (leagueId: string | number, slug: string) => `/league/${leagueId}/${slug}`,
+  LEAGUE_DETAIL: (leagueId: string | number, slug: string) => `/predictions/league/${leagueId}/${slug}`,
   LEAGUE_PREDICTIONS: (leagueId: string | number, slug: string) => `/predictions/league/${leagueId}/${slug}`,
   
   // Fixture routes

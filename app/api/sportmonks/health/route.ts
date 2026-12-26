@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import { sportmonks } from '@/lib/sportmonks';
+import { isDemoMode } from '@/lib/demo/demo-mode';
 
 export async function GET() {
   try {
+    const demoMode = await isDemoMode();
+
     // Test basic API connectivity
     const response = await sportmonks.getLeagues({
       per_page: 1,
@@ -11,7 +14,8 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      status: 'API is working',
+      status: demoMode ? 'Demo mode: no valid SportMonks key' : 'API is working',
+      demoMode,
       timestamp: new Date().toISOString(),
       data: {
         hasLeagues: response?.data && response.data.length > 0,

@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, unstable_rethrow } from 'next/navigation';
 import { sportmonks } from '@/lib/sportmonks';
 import { CountryPageClient } from './country-page-client';
 import { Fixture } from '@/schemas/fixture.schema'; 
@@ -55,6 +55,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
       />
     );
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error loading country data:', error);
     notFound();
   }

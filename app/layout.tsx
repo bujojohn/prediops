@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
@@ -7,6 +8,10 @@ import { DisplaySettingsProvider } from "./contexts/DisplaySettingsContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { SidebarWrapper } from "./components/navigation/SidebarWrapper";
 import { Footer } from "./components/layout/Footer";
+import { DemoBanner } from "./components/layout/DemoBanner";
+import { DemoLeaguesProvider } from "./contexts/DemoModeContext";
+import { getDemoTopLeagues } from "@/lib/demo/demo-data";
+import { isDemoMode } from "@/lib/demo/demo-mode";
 // import { DatePickerProvider } from "./components/date-picker";
 
 const geistSans = Geist({
@@ -21,7 +26,7 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Prediops - Sports Predictions & Analytics",
   description: "AI-powered sports predictions and value betting opportunities across 111+ leagues worldwide",
   icons: {
@@ -34,12 +39,24 @@ export const metadata: Metadata = {
   manifest: '/logo/manifest.json',
 };
 
+export async function generateMetadata(): Promise<Metadata> {
+  // Made-up matches don't belong in search results. The home page and the
+  // legal pages have no match data and set their own robots value.
+  return (await isDemoMode())
+    ? { ...baseMetadata, robots: { index: false, follow: true } }
+    : baseMetadata;
+}
 
-export default function RootLayout({
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Checked for each request, so a page built earlier can't leave the notice out
+  await connection();
+  const demoMode = await isDemoMode();
+
   return (
     <html lang="en">
       <head>
@@ -67,10 +84,12 @@ export default function RootLayout({
         <QueryProvider>
           <ThemeProvider>
             <DisplaySettingsProvider>
-              <SidebarWrapper>
-                {children}
-                <Footer />
-              </SidebarWrapper>
+              <DemoLeaguesProvider value={demoMode ? getDemoTopLeagues() : null}>
+                <SidebarWrapper banner={demoMode ? <DemoBanner /> : null}>
+                  {children}
+                  <Footer />
+                </SidebarWrapper>
+              </DemoLeaguesProvider>
             </DisplaySettingsProvider>
           </ThemeProvider>
         </QueryProvider>

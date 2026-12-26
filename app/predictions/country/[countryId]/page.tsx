@@ -1,4 +1,4 @@
-import { redirect, notFound } from "next/navigation";
+import { redirect, notFound, unstable_rethrow } from "next/navigation";
 import { getCountryById } from "@/lib/data/countries";
 import { generateCountrySlug } from "@/lib/utils/slug-utils";
 
@@ -42,6 +42,7 @@ export default async function CountryLegacyRedirect({
 
     redirect(redirectUrl);
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error in country legacy redirect:", error);
     notFound();
   }
