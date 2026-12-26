@@ -1,6 +1,5 @@
 "use client";
 
-import { useIsMobile } from '@/app/hooks/useMediaQuery';
 import { useEffect, useMemo, useState, useRef, useContext, memo, useCallback } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import type { Fixture } from "@/schemas/fixture.schema";
@@ -217,15 +216,12 @@ function getMinutesPlayed(fixture: Fixture): number | null {
 
 export const FixtureCard = memo(function FixtureCard({
   fixture: propFixture,
-  compact: compactProp = false,
+  compact = false,
 }: {
   fixture: Fixture;
   compact?: boolean;
 }) {
   const pathname = usePathname();
-  // The wide layout doesn't fit on a phone
-  const isMobile = useIsMobile();
-  const compact = compactProp || isMobile;
   
   // Use context if available, otherwise fallback to prop
   const context = useContext(FixturesContext);
@@ -927,193 +923,165 @@ export const FixtureCard = memo(function FixtureCard({
   }, [marketsMap]);
 
   // Desktop layout (≥640px) - matches the image design
-  if (!compact) {
-    return (
-      <>
-        <Card className="w-full dark:bg-gray-800 dark:border-gray-700">
-          <CardContent className="p-3">
-            <div
-              className="grid grid-cols-12 gap-2 items-center group"
-              style={{ minHeight: "60px" }}
-            >
-              {/* Column 1: Status/Time */}
-              <div className="col-span-2 flex flex-col justify-center">
-                {(() => {
-                  const phase = getMatchPhase(fixture);
-
-                  if (phase === "live") {
-                    return (
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-                        <span className="text-xs font-medium text-red-600 dark:text-red-400">
-                          {(() => {
-                            try {
-                              const liveScoreData = liveScore
-                                ? { currentMinute: liveScore.currentMinute }
-                                : null;
-                              const status = getMatchStatusDisplay(
-                                fixture,
-                                liveScoreData
-                              );
-                              return status;
-                            } catch (error) {
-                              console.error(
-                                "Error in getMatchStatusDisplay:",
-                                error
-                              );
-                              return "Live";
-                            }
-                          })()}
-                        </span>
-                      </div>
-                    );
-                  }
-                  if (phase === "scheduled" && fixture.starting_at) {
-                    return (
-                      <div className="flex items-center gap-1 text-xs">
-                        <span>{formatTimeLocal(fixture.starting_at || "")}</span>
-                      </div>
-                    );
-                  }
-                  if (fixture.state?.short_name) {
-                    return (
-                      <div
-                        className="flex items-center gap-1"
-                        title={fixture.state.name || fixture.state.short_name}
-                      >
-                        <span className="text-xs font-medium text-gray-500">
-                          {fixture.state.short_name}
-                        </span>
-                      </div>
-                    );
-                  }
-                  return null;
-                })()}
-              </div>
-
-              {/* Column 2: Teams */}
-              <div className="col-span-3 flex flex-col justify-center gap-1">
-                <div className="flex items-center gap-2">
-                  {settings.showTeamImages && (
-                    <TeamLogo
-                      src={home?.image_path ?? undefined}
-                      alt={home?.name || "Home"}
-                      className="rounded h-4 w-4 shrink-0"
-                    />
-                  )}
-                  {home ? (
-                    <FixtureTeamLink team={home} fixtureId={fixture.id?.toString()}>
-                      <span className="text-[12px] font-medium text-gray-800 dark:text-gray-200 truncate">
-                        {home.name || "Home"}
-                      </span>
-                    </FixtureTeamLink>
-                  ) : (
-                    <span className="text-[12px] font-medium text-gray-800 dark:text-gray-200 truncate">
-                      Home
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  {settings.showTeamImages && (
-                    <TeamLogo
-                      src={away?.image_path ?? undefined}
-                      alt={away?.name || "Away"}
-                      className="rounded h-4 w-4 shrink-0"
-                    />
-                  )}
-                  {away ? (
-                    <FixtureTeamLink team={away} fixtureId={fixture.id?.toString()}>
-                      <span className="text-[12px] font-medium text-gray-800 dark:text-gray-200 truncate">
-                        {away.name || "Away"}
-                      </span>
-                    </FixtureTeamLink>
-                  ) : (
-                    <span className="text-[12px] font-medium text-gray-800 dark:text-gray-200 truncate">
-                      Away
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Column 3: Scores */}
-              <div className="col-span-1 flex flex-col justify-center gap-1">
-                {isLive && isUpdating ? (
-                  <LoadingIndicator size="sm" text="Updating..." />
-                ) : (
-                  <>
-                    <div className="text-[12px] font-bold text-blue-600 dark:text-blue-400 tabular-nums">
-                      {scoreHome !== null && scoreHome !== undefined ? scoreHome : "-"}
-                    </div>
-                    <div className="text-[12px] font-bold text-blue-600 dark:text-blue-400 tabular-nums">
-                      {scoreAway !== null && scoreAway !== undefined ? scoreAway : "-"}
-                    </div>
-                  </>
-                )}
-              </div>
-
-              {/* Odds button and ValueBet icon positioned below scores */}
-              <div className="col-span-2 mt-2 flex justify-center items-center gap-2">
-                <ValueBetIcon 
-                  state={valueBetState} 
-                  size="sm" 
-                  showGlow={valueBetState === "value"}
-                  valueBetData={valueBetInfo}
-                />
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-6 px-3 text-[11px]"
-                  onClick={() => setShowOdds(true)}
-                >
-                  <Info className="h-3 w-3 mr-1" /> Odds
-                </Button>
-              </div>
-
-              {/* Column 4: Prediction Probabilities */}
-              <div className="col-span-4 flex flex-col justify-center">
-                <FixturePredictionMarkets
-                  predictions={fixture.predictions || []}
-                  variant="desktop"
-                  className="w-full"
-                  fixture={fixture}
-                />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Odds Modal */}
-        {showOdds && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-            onClick={() => setShowOdds(false)}
-          >
-            <div
-              className="bg-white dark:bg-gray-900 rounded-md shadow-xl w-full max-w-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="p-4 border-b border-gray-200 dark:border-gray-700 font-semibold flex items-center justify-between">
-                <span>Pre-match Odds</span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowOdds(false)}
-                >
-                  Close
-                </Button>
-              </div>
-              <div className="p-4 text-sm">{renderOddsBody()}</div>
-            </div>
-          </div>
-        )}
-      </>
-    );
-  }
-
-  // Mobile layout (compact) - existing design
+  // Both layouts are in the page and CSS picks one, so a phone never shows the
+  // wide layout, not even while the scripts load.
   return (
     <>
-      <Card className="w-full">
+      {!compact && (
+      <Card className="hidden w-full lg:block dark:bg-gray-800 dark:border-gray-700">
+        <CardContent className="p-3">
+          <div
+            className="grid grid-cols-12 gap-2 items-center group"
+            style={{ minHeight: "60px" }}
+          >
+            {/* Column 1: Status/Time */}
+            <div className="col-span-2 flex flex-col justify-center">
+              {(() => {
+                const phase = getMatchPhase(fixture);
+
+                if (phase === "live") {
+                  return (
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                      <span className="text-xs font-medium text-red-600 dark:text-red-400">
+                        {(() => {
+                          try {
+                            const liveScoreData = liveScore
+                              ? { currentMinute: liveScore.currentMinute }
+                              : null;
+                            const status = getMatchStatusDisplay(
+                              fixture,
+                              liveScoreData
+                            );
+                            return status;
+                          } catch (error) {
+                            console.error(
+                              "Error in getMatchStatusDisplay:",
+                              error
+                            );
+                            return "Live";
+                          }
+                        })()}
+                      </span>
+                    </div>
+                  );
+                }
+                if (phase === "scheduled" && fixture.starting_at) {
+                  return (
+                    <div className="flex items-center gap-1 text-xs">
+                      <span>{formatTimeLocal(fixture.starting_at || "")}</span>
+                    </div>
+                  );
+                }
+                if (fixture.state?.short_name) {
+                  return (
+                    <div
+                      className="flex items-center gap-1"
+                      title={fixture.state.name || fixture.state.short_name}
+                    >
+                      <span className="text-xs font-medium text-gray-500">
+                        {fixture.state.short_name}
+                      </span>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
+            </div>
+
+            {/* Column 2: Teams */}
+            <div className="col-span-3 flex flex-col justify-center gap-1">
+              <div className="flex items-center gap-2">
+                {settings.showTeamImages && (
+                  <TeamLogo
+                    src={home?.image_path ?? undefined}
+                    alt={home?.name || "Home"}
+                    className="rounded h-4 w-4 shrink-0"
+                  />
+                )}
+                {home ? (
+                  <FixtureTeamLink team={home} fixtureId={fixture.id?.toString()}>
+                    <span className="text-[12px] font-medium text-gray-800 dark:text-gray-200 truncate">
+                      {home.name || "Home"}
+                    </span>
+                  </FixtureTeamLink>
+                ) : (
+                  <span className="text-[12px] font-medium text-gray-800 dark:text-gray-200 truncate">
+                    Home
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                {settings.showTeamImages && (
+                  <TeamLogo
+                    src={away?.image_path ?? undefined}
+                    alt={away?.name || "Away"}
+                    className="rounded h-4 w-4 shrink-0"
+                  />
+                )}
+                {away ? (
+                  <FixtureTeamLink team={away} fixtureId={fixture.id?.toString()}>
+                    <span className="text-[12px] font-medium text-gray-800 dark:text-gray-200 truncate">
+                      {away.name || "Away"}
+                    </span>
+                  </FixtureTeamLink>
+                ) : (
+                  <span className="text-[12px] font-medium text-gray-800 dark:text-gray-200 truncate">
+                    Away
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Column 3: Scores */}
+            <div className="col-span-1 flex flex-col justify-center gap-1">
+              {isLive && isUpdating ? (
+                <LoadingIndicator size="sm" text="Updating..." />
+              ) : (
+                <>
+                  <div className="text-[12px] font-bold text-blue-600 dark:text-blue-400 tabular-nums">
+                    {scoreHome !== null && scoreHome !== undefined ? scoreHome : "-"}
+                  </div>
+                  <div className="text-[12px] font-bold text-blue-600 dark:text-blue-400 tabular-nums">
+                    {scoreAway !== null && scoreAway !== undefined ? scoreAway : "-"}
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Odds button and ValueBet icon positioned below scores */}
+            <div className="col-span-2 mt-2 flex justify-center items-center gap-2">
+              <ValueBetIcon 
+                state={valueBetState} 
+                size="sm" 
+                showGlow={valueBetState === "value"}
+                valueBetData={valueBetInfo}
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-6 px-3 text-[11px]"
+                onClick={() => setShowOdds(true)}
+              >
+                <Info className="h-3 w-3 mr-1" /> Odds
+              </Button>
+            </div>
+
+            {/* Column 4: Prediction Probabilities */}
+            <div className="col-span-4 flex flex-col justify-center">
+              <FixturePredictionMarkets
+                predictions={fixture.predictions || []}
+                variant="desktop"
+                className="w-full"
+                fixture={fixture}
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      )}
+
+      <Card className={cn("w-full", !compact && "lg:hidden")}>
         <CardContent className="py-2">
           {/* Header: state/time on left, date on right (mobile spec simplified) */}
           <div className="flex items-center justify-between text-[12px] text-gray-600 dark:text-gray-400">
