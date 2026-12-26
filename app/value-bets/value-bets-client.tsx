@@ -407,7 +407,7 @@ export function ValueBetsClient({
 
       {/* Value Bets Grid */}
       {filteredAndSortedBets.length > 0 ? (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
           {filteredAndSortedBets.map((valueBet: ValueBet) => {
             const fixture = valueBetFixtures.get(valueBet.fixture_id.toString());
             
