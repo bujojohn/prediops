@@ -28,17 +28,11 @@ export function OptimizedImage({
   sizes = '(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'
 }: OptimizedImageProps) {
   const [imageError, setImageError] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
 
   const effectiveSrc = typeof src === 'string' && src.trim().length > 0 ? src : null;
 
   const handleError = () => {
     setImageError(true);
-    setIsLoading(false);
-  };
-
-  const handleLoad = () => {
-    setIsLoading(false);
   };
 
   // If no valid src or image failed to load and we have a fallback, use it
@@ -55,7 +49,6 @@ export function OptimizedImage({
           quality={quality}
           sizes={sizes}
           onError={handleError}
-          onLoad={handleLoad}
         />
       </div>
     );
@@ -75,25 +68,16 @@ export function OptimizedImage({
 
   return (
     <div className={`relative ${className}`}>
-      {isLoading && (
-        <div 
-          className="absolute inset-0 bg-gray-200 animate-pulse"
-          style={{ width: `${width}px`, height: `${height}px` }}
-        />
-      )}
       <Image
         src={effectiveSrc}
         alt={alt}
         width={width}
         height={height}
-        className={`object-cover transition-opacity duration-300 ${
-          isLoading ? 'opacity-0' : 'opacity-100'
-        }`}
+        className="object-cover"
         priority={priority}
         quality={quality}
         sizes={sizes}
         onError={handleError}
-        onLoad={handleLoad}
       />
     </div>
   );

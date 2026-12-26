@@ -151,18 +151,18 @@ export function ValueBetCard({ valueBet, name, starting_at, participants, homeTe
             </span>
           </div>
           
-          <div className="grid grid-cols-2 gap-4">
-            <div className="flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-slate-500" />
-              <div>
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <BookOpen className="h-4 w-4 shrink-0 text-slate-500" />
+              <div className="min-w-0 break-words">
                 <div className="text-xs text-slate-600 dark:text-slate-400">Bookmaker</div>
                 <div className="font-semibold text-slate-900 dark:text-white">
                   {valueBet.predictions.bookmaker}
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <DollarSign className="h-4 w-4 text-slate-500" />
+            <div className="flex shrink-0 items-center gap-2">
+              <DollarSign className="h-4 w-4 shrink-0 text-slate-500" />
               <div>
                 <div className="text-xs text-slate-600 dark:text-slate-400">Odds</div>
                 <div className="font-semibold text-slate-900 dark:text-white">

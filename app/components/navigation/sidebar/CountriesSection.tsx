@@ -73,7 +73,7 @@ export function CountriesSection({
             variant="secondary"
             className="text-[10px] px-1.5 py-0.5 bg-blue-200 text-blue-800 dark:bg-blue-800 dark:text-blue-200"
           >
-            {countries.length}
+            {countries.length || "…"}
           </Badge>
         </div>
         {isCollapsed ? (

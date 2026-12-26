@@ -992,13 +992,13 @@ export const FixtureCard = memo(function FixtureCard({
               </div>
 
               {/* Column 2: Teams */}
-              <div className="col-span-2 flex flex-col justify-center gap-1">
+              <div className="col-span-3 flex flex-col justify-center gap-1">
                 <div className="flex items-center gap-2">
                   {settings.showTeamImages && (
                     <TeamLogo
                       src={home?.image_path ?? undefined}
                       alt={home?.name || "Home"}
-                      className="rounded h-4 w-4"
+                      className="rounded h-4 w-4 shrink-0"
                     />
                   )}
                   {home ? (
@@ -1018,7 +1018,7 @@ export const FixtureCard = memo(function FixtureCard({
                     <TeamLogo
                       src={away?.image_path ?? undefined}
                       alt={away?.name || "Away"}
-                      className="rounded h-4 w-4"
+                      className="rounded h-4 w-4 shrink-0"
                     />
                   )}
                   {away ? (
